@@ -1,0 +1,102 @@
+﻿@model BookReviewApp.Models.ViewModels.BookReviewsModel
+
+@functions {
+    string RenderStars(double rating)
+    {
+        int full = (int)Math.Floor(rating);
+        bool half = rating - full >= 0.25 && rating - full < 0.75;
+        int empty = 5 - full - (half ? 1 : 0);
+
+        var html = "";
+
+        for (int i = 0; i < full; i++)
+            html += "<span class='text-warning fs-5'>&#9733;</span>";
+
+        if (half)
+            html += "<span class='text-warning fs-5'>&#189;</span>";
+        // half-star icon
+        for (int i = 0; i < empty; i++)
+            html += "<span class='text-secondary fs-5'>&#9734;</span>";
+
+        return html;
+    }
+}
+
+<div class="container mt-4">
+
+    <h2>@Model.Title – Reviews</h2>
+
+    <div class="mt-3 mb-4">
+        <h4>Customer Rating</h4>
+
+        <div class="d-flex align-items-center">
+            <span class="me-3 fs-3">@Html.Raw(RenderStars(Model.AverageRating))</span>
+            <span class="text-muted">@Model.AverageRating.ToString("0.0") / 5</span>
+        </div>
+
+        <p class="text-secondary">@Model.TotalRatings reviews total</p>
+
+        <a asp-controller="Reviews" asp-action="Create" asp-route-bookId="@Model.Id" class="btn btn-primary">
+            Write a Review
+        </a>
+    </div>
+
+    <hr />
+
+    @if (!Model.Reviews.Any())
+    {
+        <p>No reviews yet.</p>
+    }
+    else
+    {
+        foreach (var r in Model.Reviews)
+        {
+            var upvotes = r.Votes?.Count(v => v.IsUpvote) ?? 0;
+            var downvotes = r.Votes?.Count(v => !v.IsUpvote) ?? 0;
+
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+
+                    <h5>@r.User?.UserName</h5>
+
+                    <div>
+                        @Html.Raw(RenderStars(r.Rating))
+                        <span class="text-muted">@r.Rating/5</span>
+                    </div>
+
+                    <p class="mt-2">@r.Content</p>
+
+                    <p class="text-secondary small">@r.DateCreated.ToLocalTime()</p>
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <form method="post" asp-controller="ReviewVotes" asp-action="Upvote" asp-route-reviewId="@r.Id" class="d-inline">
+                            <button class="btn btn-success btn-sm">👍 @upvotes</button>
+                        </form>
+
+                        <form method="post" asp-controller="ReviewVotes" asp-action="Downvote" asp-route-reviewId="@r.Id" class="d-inline">
+                            <button class="btn btn-danger btn-sm">👎 @downvotes</button>
+                        </form>
+
+                        <form method="post" asp-controller="ReviewVotes" asp-action="Remove" asp-route-reviewId="@r.Id" class="d-inline">
+                            <button class="btn btn-secondary btn-sm">Remove</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    }
+
+   @*  Pagination  *@
+    <nav>
+        <ul class="pagination">
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                    <a class="page-link" asp-route-page="@i" asp-route-id="@Model.Id">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+
+</div>

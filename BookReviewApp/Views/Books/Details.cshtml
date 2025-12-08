@@ -1,0 +1,130 @@
+﻿@model BookReviewApp.Models.ViewModels.BookReviewsModel
+
+
+@{
+    ViewData["Title"] = "Book Details";
+}
+
+<div class="container mt-4">
+
+    @* Book Info  *@
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <h2 class="card-title">@Model.Title</h2>
+            <h5 class="text-muted">@Model.Author</h5>
+
+            <p class="mt-3">
+                <strong>Genre:</strong> @Model.Genre <br />
+                <strong>Published:</strong> @Model.PublishedYear
+            </p>
+
+           @*  Rating Summary  *@
+            <div class="mt-4 p-3 bg-light rounded">
+                <h5>Customer Reviews</h5>
+
+                <div class="d-flex align-items-center gap-3">
+
+                @*  Average Rating *@
+                    <div class="text-center" style="font-size:2.2rem; font-weight:700;">
+                        @Model.AverageRating.ToString("0.0")
+                    </div>
+
+                  @*  Stars *@
+                    <div>
+                        @{
+                            int fullStars = (int)Math.Round(Model.AverageRating);
+                        }
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= fullStars)
+                            {
+                                <span class="text-warning" style="font-size:1.5rem;">★</span>
+                            }
+                            else
+                            {
+                                <span class="text-warning" style="font-size:1.5rem;">☆</span>
+                            }
+                        }
+                    </div>
+
+                    <div class="text-muted">
+                        @Model.TotalRatings rating(s)
+                    </div>
+
+                </div>
+
+                <div class="mt-3 d-flex gap-2">
+
+                    @* View All Reviews Page  *@
+                    <a asp-action="Reviews"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-outline-primary btn-sm">
+                        View All Reviews
+                    </a>
+
+                   @*  Add Review Button  *@
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <a asp-controller="Reviews"
+                           asp-action="Create"
+                           asp-route-bookId="@Model.Id"
+                           class="btn btn-primary btn-sm">
+                            Add Review
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+
+@*  Reviews Preview - Δείχνω τα 3 πρόσφατα reviews  *@
+@*  Μπορώ να το αφαιρέσω αν θέλω, και να δείχνω τα Reviews μόνο στην All Reviews Page *@
+
+<div class="container mt-5">
+
+    <h3>Recent Reviews</h3>
+
+    @if (Model.Reviews == null || !Model.Reviews.Any())
+    {
+        <div class="alert alert-info">No reviews yet.</div>
+    }
+    else
+    {
+        @foreach (var review in Model.Reviews.OrderByDescending(r => r.DateCreated).Take(3))
+        {
+            var upvotes = review.Votes?.Count(v => v.IsUpvote) ?? 0;
+            var downvotes = review.Votes?.Count(v => !v.IsUpvote) ?? 0;
+
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5>@review.User?.UserName</h5>
+                    <p>@review.Content</p>
+                    <p><strong>Rating:</strong> @review.Rating/5</p>
+                    <p class="text-muted small">@review.DateCreated.ToLocalTime()</p>
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <form asp-controller="ReviewVotes" asp-action="Upvote" asp-route-reviewId="@review.Id" method="post" style="display:inline;">
+                            <button class="btn btn-success btn-sm">👍 @upvotes</button>
+                        </form>
+
+                        <form asp-controller="ReviewVotes" asp-action="Downvote" asp-route-reviewId="@review.Id" method="post" style="display:inline;">
+                            <button class="btn btn-danger btn-sm">👎 @downvotes</button>
+                        </form>
+
+                        <form asp-controller="ReviewVotes" asp-action="Remove" asp-route-reviewId="@review.Id" method="post" style="display:inline;">
+                            <button class="btn btn-secondary btn-sm">Remove Vote</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>
+
+
