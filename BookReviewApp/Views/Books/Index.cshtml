@@ -4,45 +4,70 @@
     ViewData["Title"] = "Index";
 }
 
+<style>
+    .filter-bar {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+    }
+
+    .filter-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 3px;
+        color: #555;
+    }
+
+    .filter-buttons {
+        min-width: 160px;
+    }
+</style>
 
 <div class="container mt-4">
 
     <h2>Books</h2>
 
-    <!-- FILTERS -->
-    <form method="get" class="row mb-3">
+@*  Form For Filters *@
+    <div class="filter-bar mb-4">
+        <form method="get" class="row g-3 align-items-end">
 
-        <div class="col-3">
-            <input class="form-control" name="genre" placeholder="Genre" value="@Model.Genre" />
-        </div>
-
-        <div class="col-3">
-            <input class="form-control" type="number" name="publishedYear" placeholder="Year" value="@(Model.PublishedYear?.ToString() ?? "")" />
-        </div>
-
-
-        <div class="col-3">
-
-
-            <input type="range"
-                   class="form-range"
-                   name="minRating"
-                   min="0"
-                   max="5"
-                   step="1"
-                   value="@Model.MinRating.GetValueOrDefault(0)"
-                   oninput="document.getElementById('ratingValue').innerText = this.value" />
-
-            <div>
-                Min Rating: <strong id="ratingValue">@Model.MinRating.GetValueOrDefault(0)</strong>
+            <div class="col-md-3">
+                <label class="filter-label">Genre</label>
+                <input class="form-control" name="genre" placeholder="Genre" value="@Model.Genre" />
             </div>
-        </div>
 
+            <div class="col-md-2">
+                <label class="filter-label">Year</label>
+                <input class="form-control" type="number" name="publishedYear" placeholder="Year"
+                       value="@(Model.PublishedYear?.ToString() ?? "")" />
+            </div>
 
-        <div class="col-3 d-flex align-items-end">
-            <button class="btn btn-primary w-100">Filter</button>
-        </div>
-    </form>
+            <div class="col-md-4">
+                <label class="filter-label">Minimum Rating</label>
+
+                <input type="range"
+                       class="form-range"
+                       name="minRating"
+                       min="0"
+                       max="5"
+                       step="1"
+                       value="@Model.MinRating.GetValueOrDefault(0)"
+                       oninput="document.getElementById('ratingValue').innerText = this.value" />
+
+                <span>Selected: <strong id="ratingValue">@Model.MinRating.GetValueOrDefault(0)</strong></span>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2 filter-buttons">
+                <button type="submit" class="btn btn-primary w-50">Filter</button>
+
+                <a href="@Url.Action("Index", "Books")" class="btn btn-outline-secondary w-50">
+                    Clear
+                </a>
+            </div>
+
+        </form>
+    </div>
 
     @if (User.IsInRole("Admin"))
     {
